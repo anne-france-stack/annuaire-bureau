@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Annuaire des Bureaux</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     🛠️  POUR MODIFIER LA LISTE DES SALARIÉS :
+     Cherchez la section "const SALARIES" plus bas dans ce fichier.
+     Chaque ligne correspond à un salarié.
+     Format : { prenom: "Prénom", nom: "NOM", bureau: "Ville", email: "email@wearephenix.com" }
+     ============================================================ */
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F5F3EE;
+    --surface: #FDFCF9;
+    --surface2: #EFECE5;
+    --ink: #1C1A17;
+    --ink2: #6B6559;
+    --ink3: #A09890;
+    --accent: #2D5B3F;
+    --accent-light: #E8F0EB;
+    --accent2: #8B4513;
+    --remote: #1A3A5C;
+    --remote-light: #E3EBF3;
+    --border: #DDD9D0;
+    --radius: 10px;
+    --font: 'DM Sans', sans-serif;
+    --mono: 'DM Mono', monospace;
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* Header */
+  .header {
+    background: var(--ink);
+    color: var(--bg);
+    padding: 28px 32px 24px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .header-left h1 {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+    line-height: 1.1;
+  }
+  .header-left p {
+    font-size: 13px;
+    color: #A09890;
+    margin-top: 4px;
+    font-weight: 300;
+  }
+  .header-stats {
+    display: flex;
+    gap: 20px;
+  }
+  .stat { text-align: right; }
+  .stat-num { font-size: 24px; font-weight: 600; line-height: 1; }
+  .stat-label { font-size: 11px; color: #A09890; margin-top: 2px; font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* Search */
+  .search-wrap {
+    padding: 16px 32px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .search-wrap svg { flex-shrink: 0; color: var(--ink3); }
+  .search-wrap input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-family: var(--font);
+    font-size: 14px;
+    color: var(--ink);
+    outline: none;
+  }
+  .search-wrap input::placeholder { color: var(--ink3); }
+
+  /* Tabs */
+  .tabs-wrap {
+    padding: 12px 32px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .tab {
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--ink2);
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .tab:hover { background: var(--surface2); color: var(--ink); }
+  .tab.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .tab.remote.active { background: var(--remote); border-color: var(--remote); }
+  .tab-count { font-family: var(--mono); font-size: 10px; opacity: 0.6; }
+
+  /* Main content */
+  .main { padding: 24px 32px 48px; }
+
+  /* Office section */
+  .office-block { margin-bottom: 32px; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .office-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .office-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+  .office-dot.remote { background: var(--remote); }
+  .office-name {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.2px;
+  }
+  .office-badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--surface2);
+    color: var(--ink3);
+  }
+  .office-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* People grid */
+  .people-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 8px;
+  }
+
+  .person-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .person-card:hover {
+    border-color: var(--ink3);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+
+  .avatar {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600;
+    flex-shrink: 0;
+    letter-spacing: 0.3px;
+  }
+  .person-info { flex: 1; min-width: 0; }
+  .person-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .person-email {
+    font-size: 11px;
+    color: var(--ink3);
+    font-family: var(--mono);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    margin-top: 1px;
+  }
+
+  .cal-btn {
+    flex-shrink: 0;
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    background: var(--accent-light);
+    color: var(--accent);
+    border: none;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.15s, color 0.15s;
+  }
+  .cal-btn:hover { background: var(--accent); color: white; }
+  .cal-btn.remote-cal { background: var(--remote-light); color: var(--remote); }
+  .cal-btn.remote-cal:hover { background: var(--remote); color: white; }
+
+  .empty { color: var(--ink3); font-size: 14px; padding: 40px 0; text-align: center; }
+  .highlight { background: #FFF176; border-radius: 2px; padding: 0 1px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>Annuaire des Bureaux</h1>
+    <p>Cliquez sur 📅 pour consulter l'agenda d'un salarié</p>
+  </div>
+  <div class="header-stats">
+    <div class="stat">
+      <div class="stat-num" id="stat-total">—</div>
+      <div class="stat-label">Salariés</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="stat-bureaux">—</div>
+      <div class="stat-label">Bureaux</div>
+    </div>
+  </div>
+</div>
+
+<div class="search-wrap">
+  <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+  <input type="text" id="search" placeholder="Rechercher un salarié par nom, prénom ou ville…" oninput="render()">
+</div>
+
+<div class="tabs-wrap" id="tabs"></div>
+<div class="main" id="main"></div>
+
+<script>
+// ============================================================
+// 🛠️  MODIFIEZ ICI LA LISTE DES SALARIÉS
+// Pour ajouter quelqu'un  : copiez une ligne et remplissez les infos
+// Pour supprimer quelqu'un : supprimez sa ligne
+// Bureaux disponibles : Paris, Rennes, Bordeaux, Barcelona, Lyon,
+//   Toulouse, Nantes, Caen, Saint-Louis, Montpellier, Marseille,
+//   Nice, Tours, Quimper, Dijon, Strasbourg, Full remote
+// ============================================================
+const SALARIES = [
+  { prenom: "Adrien",       nom: "BERIOL",                    bureau: "Marseille",   email: "adrien@wearephenix.com" },
+  { prenom: "Adrien",       nom: "POGNANTE",                  bureau: "Marseille",   email: "adrien.p@wearephenix.com" },
+  { prenom: "Alejandro",    nom: "ANDREU VILÀ",               bureau: "Barcelona",   email: "alejandro.a@wearephenix.com" },
+  { prenom: "Alex",         nom: "GAUDIN",                    bureau: "Rennes",      email: "alex.g@wearephenix.com" },
+  { prenom: "Alexandre",    nom: "VEYRONNET",                 bureau: "Paris",       email: "alexandre.v@wearephenix.com" },
+  { prenom: "Alizée",       nom: "LABILLE",                   bureau: "Paris",       email: "alizee@wearephenix.com" },
+  { prenom: "Andréa",       nom: "SZULMAN",                   bureau: "Paris",       email: "andrea@wearephenix.com" },
+  { prenom: "Anne-France",  nom: "HUGUET",                    bureau: "Paris",       email: "anne-france@wearephenix.com" },
+  { prenom: "Anthony",      nom: "DIARD",                     bureau: "Paris",       email: "anthony@wearephenix.com" },
+  { prenom: "Anthony",      nom: "MATIGNON",                  bureau: "Full remote", email: "anthony.m@wearephenix.com" },
+  { prenom: "Antonin",      nom: "GUEFFIER",                  bureau: "Toulouse",    email: "antonin.g@wearephenix.com" },
+  { prenom: "Antonio",      nom: "DIAZ OTERO",                bureau: "Barcelona",   email: "antonio@wearephenix.com" },
+  { prenom: "Ariana",       nom: "CICCARELLI",                bureau: "Full remote", email: "ariana@wearephenix.com" },
+  { prenom: "Arthur",       nom: "JOUVE",                     bureau: "Lyon",        email: "arthur.j@wearephenix.com" },
+  { prenom: "Audrey",       nom: "DUPOUET",                   bureau: "Full remote", email: "audrey@wearephenix.com" },
+  { prenom: "Augustin",     nom: "LEBLANC",                   bureau: "Paris",       email: "augustin.l@wearephenix.com" },
+  { prenom: "Aurore",       nom: "BONNETOT",                  bureau: "Bordeaux",    email: "aurore@wearephenix.com" },
+  { prenom: "Baptiste",     nom: "BERENGER",                  bureau: "Paris",       email: "baptiste.be@wearephenix.com" },
+  { prenom: "Baptiste",     nom: "LECOQ",                     bureau: "Rennes",      email: "baptiste.l@wearephenix.com" },
+  { prenom: "Baptiste",     nom: "PRIOR",                     bureau: "Saint-Louis", email: "baptiste.p@wearephenix.com" },
+  { prenom: "Basile",       nom: "MARCHAIS",                  bureau: "Paris",       email: "basile.m@wearephenix.com" },
+  { prenom: "Bastien",      nom: "WETTSTEIN",                 bureau: "Nantes",      email: "bastien@wearephenix.com" },
+  { prenom: "Benjamin",     nom: "DOREZ",                     bureau: "Quimper",     email: "benjamin@wearephenix.com" },
+  { prenom: "Benoit",       nom: "SCHLUPP",                   bureau: "Bordeaux",    email: "benoit@wearephenix.com" },
+  { prenom: "Bruno",        nom: "PAYSANT",                   bureau: "Bordeaux",    email: "bruno@wearephenix.com" },
+  { prenom: "Caroline",     nom: "PARENT",                    bureau: "Paris",       email: "caroline.p@wearephenix.com" },
+  { prenom: "Charles",      nom: "MONTAIGNE",                 bureau: "Full remote", email: "charles.m@wearephenix.com" },
+  { prenom: "Charlie",      nom: "AOUSTET",                   bureau: "Full remote", email: "charlie@wearephenix.com" },
+  { prenom: "Charline",     nom: "JOBEY",                     bureau: "Paris",       email: "charline@wearephenix.com" },
+  { prenom: "Charlotte",    nom: "BESNARD",                   bureau: "Nantes",      email: "charlotte.be@wearephenix.com" },
+  { prenom: "Charlotte",    nom: "GINDRE",                    bureau: "Montpellier", email: "charlotte.g@wearephenix.com" },
+  { prenom: "Charlotte",    nom: "WYSS",                      bureau: "Paris",       email: "charlotte.w@wearephenix.com" },
+  { prenom: "Charlène",     nom: "SERVANTIE",                 bureau: "Full remote", email: "charlene.s@wearephenix.com" },
+  { prenom: "Chiara",       nom: "GUIDOTTI",                  bureau: "Dijon",       email: "chiara@wearephenix.com" },
+  { prenom: "Cindy",        nom: "ROUX",                      bureau: "Bordeaux",    email: "cindy@wearephenix.com" },
+  { prenom: "Claire",       nom: "BOUZIGUES",                 bureau: "Paris",       email: "claire.bo@wearephenix.com" },
+  { prenom: "Claire",       nom: "DARDENNE",                  bureau: "Lyon",        email: "claire.d@wearephenix.com" },
+  { prenom: "Claire",       nom: "GENTILI",                   bureau: "Rennes",      email: "claire.g@wearephenix.com" },
+  { prenom: "Clara",        nom: "ROSET ARISSO",              bureau: "Barcelona",   email: "clara.ro@wearephenix.com" },
+  { prenom: "Clara",        nom: "SIRISER",                   bureau: "Nantes",      email: "clara.s@wearephenix.com" },
+  { prenom: "Constance",    nom: "MELAYAH",                   bureau: "Caen",        email: "constance.m@wearephenix.com" },
+  { prenom: "Corentin",     nom: "RENIER",                    bureau: "Tours",       email: "corentin@wearephenix.com" },
+  { prenom: "Cyril",        nom: "LARGEMENT",                 bureau: "Caen",        email: "cyril.l@wearephenix.com" },
+  { prenom: "Cécile",       nom: "MARTIN",                    bureau: "Paris",       email: "cecile.m@wearephenix.com" },
+  { prenom: "Djaffar",      nom: "DJABALLAH",                 bureau: "Paris",       email: "djaffar@wearephenix.com" },
+  { prenom: "Dorian",       nom: "ALBERT",                    bureau: "Saint-Louis", email: "dorian.a@wearephenix.com" },
+  { prenom: "Dorine",       nom: "PERLIN",                    bureau: "Paris",       email: "dorine@wearephenix.com" },
+  { prenom: "Dylan",        nom: "DI SCHIENA",                bureau: "Full remote", email: "dylan@wearephenix.com" },
+  { prenom: "Emmanuelle",   nom: "GAUD",                      bureau: "Montpellier", email: "emmanuelle.g@wearephenix.com" },
+  { prenom: "Emmanuelle",   nom: "PIERRE",                    bureau: "Paris",       email: "emmanuelle.p@wearephenix.com" },
+  { prenom: "Emilie",       nom: "ARHIMAN",                   bureau: "Saint-Louis", email: "emilie.a@wearephenix.com" },
+  { prenom: "Enora",        nom: "GUERNIGOU",                 bureau: "Rennes",      email: "enora@wearephenix.com" },
+  { prenom: "Enzo",         nom: "DO ROSARIO",                bureau: "Full remote", email: "enzo@wearephenix.com" },
+  { prenom: "Esra",         nom: "CENGIZER",                  bureau: "Paris",       email: "esra@wearephenix.com" },
+  { prenom: "Esther",       nom: "RODRIGUEZ HILL",            bureau: "Barcelona",   email: "esther@wearephenix.com" },
+  { prenom: "Fabien",       nom: "MINEL",                     bureau: "Full remote", email: "fabien@wearephenix.com" },
+  { prenom: "Fatma",        nom: "MEBARKI",                   bureau: "Paris",       email: "fatma@wearephenix.com" },
+  { prenom: "Fiona",        nom: "CICAL",                     bureau: "Paris",       email: "fiona@wearephenix.com" },
+  { prenom: "Frank",        nom: "FARGETON",                  bureau: "Caen",        email: "frank.f@wearephenix.com" },
+  { prenom: "Franck",       nom: "MARCHAND",                  bureau: "Nantes",      email: "franck@wearephenix.com" },
+  { prenom: "Frédéric",     nom: "DURR",                      bureau: "Saint-Louis", email: "frederic@wearephenix.com" },
+  { prenom: "Gautier",      nom: "DUBOIS",                    bureau: "Toulouse",    email: "gautier@wearephenix.com" },
+  { prenom: "Grégoire",     nom: "BARBE",                     bureau: "Quimper",     email: "gregoire.b@wearephenix.com" },
+  { prenom: "Guilain",      nom: "REBELLE",                   bureau: "Montpellier", email: "guilain.r@wearephenix.com" },
+  { prenom: "Guillaume",    nom: "ROUAT",                     bureau: "Bordeaux",    email: "guillaume.r@wearephenix.com" },
+  { prenom: "Hadrien",      nom: "LEVARD",                    bureau: "Montpellier", email: "hadrien@wearephenix.com" },
+  { prenom: "Hélène",       nom: "LOHIER",                    bureau: "Paris",       email: "helene@wearephenix.com" },
+  { prenom: "Isabelle",     nom: "LAGO",                      bureau: "Paris",       email: "marie-isabelle@wearephenix.com" },
+  { prenom: "Jacques",      nom: "PETETIN",                   bureau: "Paris",       email: "jacques@wearephenix.com" },
+  { prenom: "Jeanne",       nom: "CADOT",                     bureau: "Bordeaux",    email: "jeanne.c@wearephenix.com" },
+  { prenom: "Jeremy",       nom: "BENZAKEIN",                 bureau: "Paris",       email: "jeremy@wearephenix.com" },
+  { prenom: "Johanna",      nom: "VALVERDE",                  bureau: "Lyon",        email: "johanna.v@wearephenix.com" },
+  { prenom: "Johanna",      nom: "VARLET",                    bureau: "Paris",       email: "johanna.va@wearephenix.com" },
+  { prenom: "Julien",       nom: "PICHAUREAUX",               bureau: "Tours",       email: "julien.p@wearephenix.com" },
+  { prenom: "Jérôme",       nom: "MARTIN",                    bureau: "Strasbourg",  email: "jerome.m@wearephenix.com" },
+  { prenom: "Kosseila",     nom: "BEKHTAOUI",                 bureau: "Paris",       email: "kosseila.b@wearephenix.com" },
+  { prenom: "Lauranne",     nom: "CHOMEL",                    bureau: "Rennes",      email: "lauranne@wearephenix.com" },
+  { prenom: "Loann",        nom: "VALLETTE",                  bureau: "Marseille",   email: "loann@wearephenix.com" },
+  { prenom: "Lohann",       nom: "JOLY",                      bureau: "Paris",       email: "lohann@wearephenix.com" },
+  { prenom: "Lorena",       nom: "PADILLA",                   bureau: "Paris",       email: "lorena@wearephenix.com" },
+  { prenom: "Louis",        nom: "LEIGNAC",                   bureau: "Paris",       email: "louis.le@wearephenix.com" },
+  { prenom: "Louise",       nom: "DECLERCK",                  bureau: "Barcelona",   email: "louise.d@wearephenix.com" },
+  { prenom: "Louise",       nom: "SAGLIER",                   bureau: "Paris",       email: "louise.s@wearephenix.com" },
+  { prenom: "Louise",       nom: "THIBON",                    bureau: "Paris",       email: "louise.t@wearephenix.com" },
+  { prenom: "Lucie",        nom: "BARON",                     bureau: "Paris",       email: "lucie.b@wearephenix.com" },
+  { prenom: "Lucille",      nom: "PHELION",                   bureau: "Paris",       email: "lucille.p@wearephenix.com" },
+  { prenom: "Léa",          nom: "BERGOS",                    bureau: "Caen",        email: "lea.b@wearephenix.com" },
+  { prenom: "Léa",          nom: "RICHAUD",                   bureau: "Paris",       email: "lea.r@wearephenix.com" },
+  { prenom: "Léo",          nom: "CHENEL",                    bureau: "Bordeaux",    email: "leo.c@wearephenix.com" },
+  { prenom: "Léo",          nom: "SEGRETAIN",                 bureau: "Paris",       email: "leo.s@wearephenix.com" },
+  { prenom: "Maelle",       nom: "FERRON",                    bureau: "Paris",       email: "maelle.f@wearephenix.com" },
+  { prenom: "Magdalena",    nom: "STASZEWSKA",                bureau: "Rennes",      email: "magdalena@wearephenix.com" },
+  { prenom: "Malena",       nom: "TAPIA POUJOL",              bureau: "Toulouse",    email: "malena@wearephenix.com" },
+  { prenom: "Manon",        nom: "JOUANNA",                   bureau: "Toulouse",    email: "manon.j@wearephenix.com" },
+  { prenom: "Manon",        nom: "LE FLOUR",                  bureau: "Rennes",      email: "manon.l@wearephenix.com" },
+  { prenom: "Margaux",      nom: "LE SURTEL",                 bureau: "Caen",        email: "margaux.ls@wearephenix.com" },
+  { prenom: "Maria",        nom: "MURIANO PUIGDOLLERS",       bureau: "Barcelona",   email: "maria.m@wearephenix.com" },
+  { prenom: "Marie",        nom: "SOUQUIERE",                 bureau: "Rennes",      email: "marie.s@wearephenix.com" },
+  { prenom: "Marine",       nom: "BERGOZZA-LEVEAU",           bureau: "Lyon",        email: "marine.be@wearephenix.com" },
+  { prenom: "Marine",       nom: "THEVENIN",                  bureau: "Nice",        email: "marine@wearephenix.com" },
+  { prenom: "Marion",       nom: "VAN DEN MAEGDENBERGH",      bureau: "Paris",       email: "marion.vdm@wearephenix.com" },
+  { prenom: "Marta",        nom: "MINGUEZ FORES",             bureau: "Barcelona",   email: "marta@wearephenix.com" },
+  { prenom: "Mathilde",     nom: "RALLEC",                    bureau: "Toulouse",    email: "mathilde.r@wearephenix.com" },
+  { prenom: "Maude",        nom: "LEFEBVRE",                  bureau: "Lyon",        email: "maude@wearephenix.com" },
+  { prenom: "Maxime",       nom: "MORELON",                   bureau: "Paris",       email: "maxime.m@wearephenix.com" },
+  { prenom: "Maëlle",       nom: "LE GUINER",                 bureau: "Paris",       email: "maelle@wearephenix.com" },
+  { prenom: "Mehdi",        nom: "ALAOUI",                    bureau: "Barcelona",   email: "mehdi@wearephenix.com" },
+  { prenom: "Mickael",      nom: "KREJCI",                    bureau: "Rennes",      email: "mickael.k@wearephenix.com" },
+  { prenom: "Mila",         nom: "IACOBELLI",                 bureau: "Full remote", email: "mila.i@wearephenix.com" },
+  { prenom: "Mélanie",      nom: "BRIÉE",                     bureau: "Nantes",      email: "melanie.b@wearephenix.com" },
+  { prenom: "Mélanie",      nom: "LIBERGE",                   bureau: "Paris",       email: "melanie.l@wearephenix.com" },
+  { prenom: "Mélissande",   nom: "DONIZETTI",                 bureau: "Rennes",      email: "melissande@wearephenix.com" },
+  { prenom: "N'doba",       nom: "DITRE",                     bureau: "Bordeaux",    email: "ndoba@wearephenix.com" },
+  { prenom: "Nabila",       nom: "BENHADDA",                  bureau: "Paris",       email: "nabila@wearephenix.com" },
+  { prenom: "Natalia",      nom: "POULAIN",                   bureau: "Paris",       email: "natalia@wearephenix.com" },
+  { prenom: "Nathalie",     nom: "NUSSWITZ",                  bureau: "Paris",       email: "nathalie.n@wearephenix.com" },
+  { prenom: "Olimpia",      nom: "BORSELLINO",                bureau: "Paris",       email: "olimpia@wearephenix.com" },
+  { prenom: "Pablo",        nom: "HOYO",                      bureau: "Full remote", email: "pablo.h@wearephenix.com" },
+  { prenom: "Paola",        nom: "GIRALDO",                   bureau: "Toulouse",    email: "paola@wearephenix.com" },
+  { prenom: "Paul",         nom: "COUZINET",                  bureau: "Paris",       email: "paul.c@wearephenix.com" },
+  { prenom: "Paul",         nom: "GALOPIN",                   bureau: "Paris",       email: "paul.g@wearephenix.com" },
+  { prenom: "Pauline",      nom: "BERTIN",                    bureau: "Paris",       email: "pauline.be@wearephenix.com" },
+  { prenom: "Pauline",      nom: "GARREAU",                   bureau: "Paris",       email: "pauline.g@wearephenix.com" },
+  { prenom: "Philippine",   nom: "DU PELOUX DE SAINT ROMAIN", bureau: "Paris",       email: "philippine@wearephenix.com" },
+  { prenom: "Priscill",     nom: "BIDON",                     bureau: "Paris",       email: "priscill.b@wearephenix.com" },
+  { prenom: "Quentin",      nom: "CANU",                      bureau: "Paris",       email: "quentin.c@wearephenix.com" },
+  { prenom: "Rafael",       nom: "FERRER",                    bureau: "Paris",       email: "rafael@wearephenix.com" },
+  { prenom: "Raphaël",      nom: "DELY",                      bureau: "Paris",       email: "raphael.d@wearephenix.com" },
+  { prenom: "Rejane",       nom: "DE MOURA VIEIRA",           bureau: "Full remote", email: "rejane@wearephenix.com" },
+  { prenom: "Richard",      nom: "NOUAZE",                    bureau: "Paris",       email: "richard@wearephenix.com" },
+  { prenom: "Sabine",       nom: "LACUBE",                    bureau: "Nice",        email: "sabine.l@wearephenix.com" },
+  { prenom: "Sarah",        nom: "DUPLAA-FRANCO",             bureau: "Bordeaux",    email: "sarah.d@wearephenix.com" },
+  { prenom: "Simon",        nom: "BALDEYROU",                 bureau: "Paris",       email: "simon.b@wearephenix.com" },
+  { prenom: "Steve",        nom: "LOURDESSAMY",               bureau: "Paris",       email: "steve@wearephenix.com" },
+  { prenom: "Sylvain",      nom: "CHIGNAGUET",                bureau: "Full remote", email: "sylvain.c@wearephenix.com" },
+  { prenom: "Saïd",         nom: "HODARI",                    bureau: "Saint-Louis", email: "said@wearephenix.com" },
+  { prenom: "Stéphany",     nom: "BLANCHET",                  bureau: "Rennes",      email: "stephany.b@wearephenix.com" },
+  { prenom: "Tanguy",       nom: "GACHOT",                    bureau: "Lyon",        email: "tanguy@wearephenix.com" },
+  { prenom: "Thierry",      nom: "TOURNIER",                  bureau: "Paris",       email: "thierry@wearephenix.com" },
+  { prenom: "Thibaud",      nom: "RONCIN",                    bureau: "Full remote", email: "thibaud@wearephenix.com" },
+  { prenom: "Thifaine",     nom: "NOIRAULT",                  bureau: "Full remote", email: "thifaine@wearephenix.com" },
+  { prenom: "Titouan",      nom: "CALVET-FERRE",              bureau: "Nice",        email: "titouan.c@wearephenix.com" },
+  { prenom: "Vincent",      nom: "LEDOUX",                    bureau: "Tours",       email: "vincent.l@wearephenix.com" },
+  { prenom: "Vincent",      nom: "TRICHARD",                  bureau: "Lyon",        email: "vincent.t@wearephenix.com" },
+  { prenom: "Wassifa",      nom: "BERTIT",                    bureau: "Toulouse",    email: "wassifa@wearephenix.com" },
+  { prenom: "Xavier",       nom: "SACONNEY",                  bureau: "Full remote", email: "xavier.s@wearephenix.com" },
+  { prenom: "Yannick",      nom: "RANAUDO",                   bureau: "Paris",       email: "yannick.r@wearephenix.com" },
+];
+
+// ============================================================
+// Ne modifiez pas ce qui suit
+// ============================================================
+
+const AVATAR_COLORS = [
+  {bg:'#E8F0EB',fg:'#2D5B3F'},{bg:'#E3EBF3',fg:'#1A3A5C'},
+  {bg:'#F5EDE6',fg:'#8B4513'},{bg:'#EDE8F5',fg:'#4B2D8B'},
+  {bg:'#F5EBE8',fg:'#8B2D2D'},{bg:'#EBF5EE',fg:'#1A5C3A'},
+  {bg:'#F5F0E8',fg:'#5C4A1A'},{bg:'#E8EEF5',fg:'#1A2D5C'},
+];
+function avatarColor(str) {
+  let h = 0;
+  for (let c of str) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return AVATAR_COLORS[h % AVATAR_COLORS.length];
+}
+function initials(p, n) { return (p[0] || '') + (n[0] || ''); }
+
+let activeTab = 'Tous';
+
+function getBureaux() {
+  const order = ['Paris','Rennes','Bordeaux','Barcelona','Lyon','Toulouse','Nantes','Caen','Saint-Louis','Montpellier','Marseille','Nice','Tours','Quimper','Dijon','Strasbourg'];
+  const found = [...new Set(SALARIES.map(s => s.bureau))];
+  const sorted = order.filter(b => found.includes(b));
+  if (found.includes('Full remote')) sorted.push('Full remote');
+  found.forEach(b => { if (!sorted.includes(b)) sorted.push(b); });
+  return sorted;
+}
+
+function buildTabs() {
+  const wrap = document.getElementById('tabs');
+  wrap.innerHTML = '';
+  const bureaux = getBureaux();
+
+  const all = document.createElement('button');
+  all.className = 'tab' + (activeTab === 'Tous' ? ' active' : '');
+  all.innerHTML = `Tous <span class="tab-count">${SALARIES.length}</span>`;
+  all.onclick = () => { activeTab = 'Tous'; buildTabs(); render(); };
+  wrap.appendChild(all);
+
+  bureaux.forEach(b => {
+    const count = SALARIES.filter(s => s.bureau === b).length;
+    const btn = document.createElement('button');
+    btn.className = 'tab' + (activeTab === b ? ' active' : '') + (b === 'Full remote' ? ' remote' : '');
+    btn.innerHTML = `${b} <span class="tab-count">${count}</span>`;
+    btn.onclick = () => { activeTab = b; buildTabs(); render(); };
+    wrap.appendChild(btn);
+  });
+}
+
+function highlight(text, q) {
+  if (!q) return text;
+  const re = new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi');
+  return text.replace(re, '<mark class="highlight">$1</mark>');
+}
+
+function render() {
+  const q = document.getElementById('search').value.trim().toLowerCase();
+  const main = document.getElementById('main');
+  const bureaux = getBureaux();
+  main.innerHTML = '';
+  let totalVisible = 0;
+
+  const toShow = activeTab === 'Tous' ? bureaux : [activeTab];
+
+  toShow.forEach(bureau => {
+    let people = SALARIES.filter(s => s.bureau === bureau);
+    if (q) {
+      people = people.filter(s =>
+        (s.prenom + ' ' + s.nom).toLowerCase().includes(q) ||
+        s.email.toLowerCase().includes(q) ||
+        s.bureau.toLowerCase().includes(q)
+      );
+    }
+    if (!people.length) return;
+    totalVisible += people.length;
+
+    const block = document.createElement('div');
+    block.className = 'office-block';
+
+    const isRemote = bureau === 'Full remote';
+    block.innerHTML = `
+      <div class="office-heading">
+        <div class="office-dot${isRemote ? ' remote' : ''}"></div>
+        <span class="office-name">${bureau}</span>
+        <span class="office-badge">${people.length} personne${people.length > 1 ? 's' : ''}</span>
+        <div class="office-line"></div>
+      </div>
+      <div class="people-grid">
+        ${people.sort((a,b) => a.prenom.localeCompare(b.prenom)).map(p => {
+          const av = avatarColor(p.prenom + p.nom);
+          const calUrl = `https://calendar.google.com/calendar/r/week?cid=${encodeURIComponent(p.email)}`;
+          return `
+            <div class="person-card">
+              <div class="avatar" style="background:${av.bg};color:${av.fg}">${initials(p.prenom, p.nom)}</div>
+              <div class="person-info">
+                <div class="person-name">${highlight(p.prenom + ' ' + p.nom, q)}</div>
+                <div class="person-email">${highlight(p.email, q)}</div>
+              </div>
+              <a class="cal-btn${isRemote ? ' remote-cal' : ''}" href="${calUrl}" target="_blank" title="Voir l'agenda de ${p.prenom}" aria-label="Agenda de ${p.prenom}">
+                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              </a>
+            </div>`;
+        }).join('')}
+      </div>`;
+    main.appendChild(block);
+  });
+
+  if (totalVisible === 0) {
+    main.innerHTML = `<p class="empty">Aucun salarié trouvé pour "<strong>${q}</strong>"</p>`;
+  }
+
+  document.getElementById('stat-total').textContent = totalVisible;
+  document.getElementById('stat-bureaux').textContent = toShow.filter(b => {
+    let p = SALARIES.filter(s => s.bureau === b);
+    if (q) p = p.filter(s => (s.prenom+' '+s.nom).toLowerCase().includes(q)||s.email.toLowerCase().includes(q));
+    return p.length > 0 && b !== 'Full remote';
+  }).length;
+}
+
+buildTabs();
+render();
+</script>
+</body>
+</html>
